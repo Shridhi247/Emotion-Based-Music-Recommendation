@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Emotion Music</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+height:100vh;
+background-size:cover;
+background-position:center;
+overflow:hidden;
+color:white;
+}
+
+/* Dark Overlay */
+.overlay{
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.55);
+padding:50px;
+display:flex;
+justify-content:space-between;
+}
+
+/* Left Side */
+.left{
+width:55%;
+padding-top:100px;
+}
+
+.small{
+font-size:25px;
+margin-bottom:20px;
+}
+
+.big{
+font-size:40px;
+font-weight:bold;
+margin-bottom:40px;
+}
+
+.btns button{
+padding:14px 35px;
+font-size:18px;
+margin-right:15px;
+border:none;
+border-radius:30px;
+cursor:pointer;
+font-weight:bold;
+transition:0.3s;
+}
+
+.online{
+background:#ff0055;
+color:white;
+}
+
+.offline{
+background:#00c3ff;
+color:white;
+}
+
+.exit{
+background:rgb(139, 3, 10);
+color:white;
+border-radius: 50px;
+border: none;
+padding: 12px 35px;
+cursor:pointer;
+position: absolute;
+bottom: 50px;
+left: 60px;
+z-index: 10;
+
+}
+
+button:hover{
+transform:scale(1.08);
+}
+
+/* Right Playlist */
+.right{
+width:35%;
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+padding:20px;
+border-radius:20px;
+display:none;
+flex-direction:column;
+height:85vh;
+}
+
+.playlist{
+flex:1;
+overflow-y:auto;
+margin-bottom:20px;
+}
+
+.song{
+padding:12px;
+background:rgba(255,255,255,0.1);
+margin-bottom:10px;
+border-radius:10px;
+cursor:pointer;
+}
+
+.song:hover{
+background:#00c3ff;
+}
+
+.now{
+font-size:28px;
+margin-bottom:15px;
+font-weight:bold;
+}
+
+#currentSong{
+font-size:16px;
+margin-bottom:15px;
+}
+
+.controls button{
+padding:10px 15px;
+margin:5px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+font-weight:bold;
+}
+
+.controls button:hover{
+background:#00c3ff;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- Left -->
+<div class="left">
+
+<div class="small">
+You look {{emotion}}
+</div>
+
+<div class="big" id="msg">
+Let's Have Fun...!
+</div>
+
+<div class="btns">
+<button class="online" onclick="openYoutube()">ONLINE</button>
+<button class="offline" onclick="showPlaylist()">OFFLINE</button>
+</div>
+
+<button class="btns exit" onclick="nextPage()">EXIT</button>
+
+</div>
+
+<!-- Right -->
+<div class="right" id="playlistBox">
+
+<div class="playlist">
+
+{% for song in songs %}
+<div class="song"
+onclick="playSong('{{song}}')">
+{{song}}
+</div>
+{% endfor %}
+
+</div>
+
+<div class="now">🎧 Now Playing</div>
+
+<div id="currentSong">No Song Selected</div>
+
+<audio id="audioPlayer"></audio>
+
+<div class="controls">
+
+<button onclick="prevSong()">⏮</button>
+<button onclick="back10()">⏪10</button>
+<button onclick="playPause()">▶ / ⏸</button>
+<button onclick="forward10()">10⏩</button>
+<button onclick="nextSong()">⏭</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let emotion = "{{emotion}}";
+let songs = {{ songs|tojson }};
+let currentIndex = 0;
+
+let audio = document.getElementById("audioPlayer");
+
+let backgrounds = {
+happy:"/static/happy.jpeg",
+sad:"/static/sad.jpeg",
+neutral:"/static/neutral.jpeg",
+angry:"/static/angry.jpeg",
+surprise:"/static/surprised.jpeg"
+};
+
+let messages = {
+happy:"😊 Mood looks good… should I make it even better?!",
+sad:"🫰Not your best day? Let me try to change that for you",
+neutral:"Hmm… this mood feels like a blank page, let me add something nice to it 😉",
+angry:"🤗 Someone’s angry… cute, but let me calm you down with the right vibe",
+surprise:"😲 Caught you by surprise? Don’t worry, I’ll make it worth it ✨"
+};
+
+document.body.style.backgroundImage =
+"url('" + backgrounds[emotion] + "')";
+
+document.getElementById("msg").innerText =
+messages[emotion];
+
+function showPlaylist(){
+document.getElementById("playlistBox").style.display="flex";
+}
+
+function openYoutube(){
+
+let search = {
+happy:"happy songs",
+sad:"sad songs",
+neutral:"chill songs",
+angry:"relax music",
+surprise:"party songs"
+};
+
+window.open(
+"https://www.youtube.com/results?search_query="+search[emotion],
+"_blank"
+);
+
+}
+
+function playSong(song){
+
+currentIndex = songs.indexOf(song);
+
+audio.src = "/music/" + emotion + "/" + song;
+
+audio.play();
+
+document.getElementById("currentSong").innerText = song;
+}
+
+function playPause(){
+
+if(audio.paused)
+audio.play();
+else
+audio.pause();
+
+}
+
+function nextSong(){
+
+currentIndex++;
+
+if(currentIndex >= songs.length)
+currentIndex = 0;
+
+playSong(songs[currentIndex]);
+
+}
+
+function prevSong(){
+
+currentIndex--;
+
+if(currentIndex < 0)
+currentIndex = songs.length-1;
+
+playSong(songs[currentIndex]);
+
+}
+
+function back10(){
+audio.currentTime -= 10;
+}
+
+function forward10(){
+audio.currentTime += 10;
+}
+
+function nextPage(){
+window.location.href="/thankyou";
+}
+
+</script>
+
+</body>
+</html>

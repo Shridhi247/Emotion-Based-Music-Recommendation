@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Camera</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="camera-page">
+
+    <h2>Mood Mirror</h2>
+
+    <div class="camera-box">
+        <img src="{{ url_for('video') }}" width="700">
+    </div>
+
+    <a href="/detect">
+        <button>Vibe Check </button>
+    </a>
+
+</div>
+
+</body>
+</html>
